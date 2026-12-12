@@ -1,48 +1,59 @@
-# Commercial Pharma Portfolio & Seasonal Demand Forecasting
+# Pharmaceutical Sales Portfolio Analytics & Demand Forecasting (2014–2019)
 
-## 1. Business Problem
-Pharmaceutical manufacturers and pharmacy chains manage multi-category drug portfolios where demand fluctuates sharply across seasons. Uniform inventory stocking and static promotional budgets lead to two costly commercial failures: **stockouts during peak infection seasons** and **capital tie-up or expiry write-offs during off-peak months**.
-
-**Core Business Questions:**
-1. **Portfolio Concentration:** Which therapeutic drug classes (ATC categories) drive core pharmacy volume and require priority supply-chain protection?
-2. **Seasonality & Timing:** How do seasonal demand peaks differ across therapeutic classes, and how should inventory and commercial field-force efforts be timed ahead of those surges?
-3. **Demand Forecasting:** Can historical monthly sales patterns reliably forecast 12-month category demand to support proactive procurement planning?
+An end-to-end exploratory data analysis, SQL portfolio benchmarking, and time-series forecasting project evaluating six years of retail pharmacy dispensing volume across eight Anatomical Therapeutic Chemical (ATC) therapeutic classes.
 
 ---
 
-## 2. Dataset Overview
-* **Source:** Historical retail pharmacy sales dataset covering **6 years** of daily/monthly dispensing records across **8 major Anatomical Therapeutic Chemical (ATC) drug classes**:
-  * `N02BE` (Antipyretics & Analgesics), `N05B` (Anxiolytics), `R03` (Obstructive Airway Drugs), `M01AB` & `M01AE` (Anti-inflammatory/Antirheumatic products), `N02BA` (Salicylic acid derivatives), `N05C` (Hypnotics & Sedatives), and `R06` (Antihistamines).
-* **Analytical Grain:** Aggregated to monthly category-level volume series to capture multi-year trend and seasonal cycles while smoothing daily noise.
+## Business Problem & Objective
+Retail and pharmaceutical supply chains face high inventory holding costs and stockout risks driven by sharp therapeutic seasonality. This project analyzes historical dispensing records (`2014–2019`) to:
+1. **Benchmark Portfolio Concentration:** Quantify volume share and baseline demand across eight core drug categories using relational SQL queries.
+2. **Quantify Therapeutic Seasonality:** Build a normalized Seasonality Index (`100 = Annual Baseline`) to isolate winter respiratory/analgesic surges from summer allergy peaks.
+3. **Forecast High-Volume Demand:** Train and validate a 12-month Holt-Winters Exponential Smoothing model on the portfolio's flagship category (`N02BE`) to support procurement planning.
 
 ---
 
-## 3. Analytical Approach
-1. **SQL Data Aggregation & Portfolio Pareto Analysis:**
-   * Wrote structured SQL queries (`GROUP BY`, conditional aggregations, window functions, and multi-period summaries) to clean missing records, standardize category mappings, and calculate cumulative revenue/volume share across all 8 ATC classes.
-2. **Seasonality Decomposition & Index Construction (Python):**
-   * Calculated monthly seasonality indices (ratio-to-moving-average) in Python (`pandas`, `numpy`) to isolate recurring seasonal spikes from baseline multi-year trends.
-3. **12-Month Demand Forecasting (Python):**
-   * Trained seasonal time-series forecasting models (`statsmodels` Holt-Winters Exponential Smoothing / Seasonal decomposition) on historical training windows and validated out-of-sample projections on a holdout test period to generate a 12-month forward demand outlook.
+## Dataset & Tech Stack
+* **Source:** [Pharmaceutical Sales Data (`milanzdravkovic/pharma-sales-data`)](https://www.kaggle.com/datasets/milanzdravkovic/pharma-sales-data) via `kagglehub`
+* **Granularity & Scope:** 70 monthly records (`salesmonthly.csv`) and 2,106 daily records (`salesdaily.csv`) spanning January 2014 to October 2019 across 8 ATC therapeutic classes.
+* **Tools & Libraries:** Python (`pandas`, `numpy`, `matplotlib`, `seaborn`, `statsmodels`), SQLite (`sqlite3`), Jupyter Notebook.
 
 ---
 
-## 4. Key Findings
-* **High Portfolio Concentration (73.2% in Top 3 Classes):** Out of 8 drug categories, just three classes generate **73.2%** of total dispensed volume—led by **N02BE antipyretics (49.4%)** and **N05B anxiolytics (14.5%)**, followed by respiratory therapies (`R03`).
-* **Counter-Cyclical Seasonal Demand Peaks:**
-  * **Winter Surge (Q4–Q1):** Antipyretics (`N02BE`) and respiratory drugs (`R03`) exhibit sharp winter demand spikes aligned with seasonal fever and respiratory infections.
-  * **Spring/Summer Spike (Q2):** Antihistamines (`R06`) show an opposite seasonal peak driven by spring allergen exposure, creating natural portfolio balancing opportunities.
-* **Stable Baseline Demand in Chronic/CNS Categories:** Anxiolytics (`N05B`) and sedatives (`N05C`) maintain low-variance, year-round baseline demand compared to acute respiratory and allergy categories.
+## Methodology
+1. **Data Ingestion & Transformation:** Automated dataset retrieval via `kagglehub`, parsed `datum` timestamps into calendar features (`Year`, `Month`, `Month_Name`), mapped ATC codes to clinical drug classes, and reshaped wide monthly records into a normalized long format (`df_long`) for relational querying.
+2. **SQL Portfolio Benchmarking:** Loaded the transformed dataset into an in-memory SQLite database and executed window and aggregate queries (`SUM`, `AVG`, `MIN`, `MAX`, `ROUND`) to rank therapeutic classes by total volume, percentage share, and demand volatility.
+3. **Seasonality Indexing:** Normalized monthly sales against each drug class's annual average (`100 = Baseline`) to compare seasonal amplitude across categories with vastly different unit volumes.
+4. **Time-Series Forecasting:** Excluded the incomplete final month (`Oct 2019`), split `N02BE` into a training set and a 12-month holdout test set, and fitted an additive-trend, additive-seasonality Holt-Winters Exponential Smoothing model (`seasonal_periods=12`).
 
 ---
 
-## 5. Commercial & Supply-Chain Recommendations
-1. **Tiered Inventory Buffer Strategy:** Maintain higher safety-stock buffers for the top 3 volume drivers (`N02BE`, `N05B`, `R03`), which account for nearly three-quarters of total unit throughput.
-2. **Pre-Season Procurement & Distributor Ramp-Up:** Increase `N02BE` and `R03` distributor inventory by **6–8 weeks ahead of Q4 winter onset**, while shifting warehouse capacity and promotional focus toward `R06` antihistamines ahead of **Q2 spring peaks**.
-3. **Lean Just-in-Time Replenishment for Stable Categories:** Use steady automated reorder points for low-seasonality CNS categories (`N05B`, `N05C`) to free up working capital for seasonal surges.
+## Key Analytical Findings
+
+### 1. Portfolio Concentration (SQL Summary)
+**`N02BE` (Pyrazolones & Paracetamol)** drives nearly half (**49.4%**) of total pharmacy dispensing volume, making it the primary revenue and inventory anchor:
+
+| ATC Code | Therapeutic Class | Total Volume | Portfolio Share (%) | Avg Monthly Sales |
+| :--- | :--- | :---: | :---: | :---: |
+| **N02BE** | Pyrazolones / Paracetamol (Analgesics) | 62,477.9 | **49.4%** | 892.5 |
+| **N05B** | Anxiolytics | 18,348.3 | **14.5%** | 262.1 |
+| **R03** | Drugs for Obstructive Airway Diseases (Asthma) | 11,737.3 | **9.3%** | 167.7 |
+| **M01AB** | Anti-inflammatory & Antirheumatic (Acetic Acid) | 10,499.4 | **8.3%** | 150.0 |
+| **M01AE** | Anti-inflammatory & Antirheumatic (Propionic Acid) | 8,156.0 | **6.4%** | 116.5 |
+| **N02BA** | Salicylic Acid & Derivatives | 8,051.5 | **6.4%** | 115.0 |
+| **R06** | Antihistamines for Systemic Use | 6,066.4 | **4.8%** | 86.7 |
+| **N05C** | Hypnotics & Sedatives | 1,249.0 | **1.0%** | 17.8 |
+
+### 2. Inverse Seasonal Cycles
+* **Winter Respiratory & Fever Surge (`Oct–Mar`):** `N02BE` (Analgesics/Antipyretics) and `R03` (Respiratory/Asthma) peak sharply during Q4 and Q1 cold/flu months, dropping well below baseline (`< 80` index) during summer.
+* **Spring/Summer Allergy Surge (`Apr–Aug`):** `R06` (Systemic Antihistamines) exhibits an inverse demand curve, surging above baseline from April through August.
+* **Year-Round Baseline Stability:** Chronic/CNS categories (`N05B` Anxiolytics) show substantially lower seasonal variance, requiring steady-state safety stock rather than seasonal ramp-ups.
+
+### 3. 12-Month Demand Forecast (`N02BE`)
+* **Model Performance:** Achieved a **19.03% MAPE** (**80.97% forecast accuracy**) across the 12-month unseen test window.
+* **Business Takeaway:** The model accurately captures turning points for Q4 procurement ramp-up and Q2 drawdown, though slight under-prediction during late-year peak months indicates an opportunity to test multiplicative seasonality or exogenous flu-incidence features.
 
 ---
 
-## 6. Tools & Technical Stack
-* **SQL:** Data cleaning, multi-year aggregation, category share & Pareto ranking
-* **Python (`pandas`, `numpy`, `statsmodels`, `matplotlib`):** Time-series decomposition, seasonality indexing, Holt-Winters forecasting, and visual reporting
+## Visualizations
+![Portfolio Share by ATC Class](pharma_chart1_portfolio_share.png)
+![Seasonal Demand Index](pharma_chart
