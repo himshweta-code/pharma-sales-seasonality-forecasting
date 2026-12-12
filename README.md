@@ -21,7 +21,7 @@ Retail and pharmaceutical supply chains face high inventory holding costs and st
 
 ## Methodology
 1. **Data Ingestion & Transformation:** Automated dataset retrieval via `kagglehub`, parsed `datum` timestamps into calendar features (`Year`, `Month`, `Month_Name`), mapped ATC codes to clinical drug classes, and reshaped wide monthly records into a normalized long format (`df_long`) for relational querying.
-2. **SQL Portfolio Benchmarking:** Loaded the transformed dataset into an in-memory SQLite database and executed window and aggregate queries (`SUM`, `AVG`, `MIN`, `MAX`, `ROUND`) to rank therapeutic classes by total volume, percentage share, and demand volatility.
+2. **SQL Portfolio Benchmarking:** Loaded the transformed dataset into an in-memory SQLite database and executed aggregate queries (`SUM`, `AVG`, `ROUND`) to rank therapeutic classes by total volume and percentage share.
 3. **Seasonality Indexing:** Normalized monthly sales against each drug class's annual average (`100 = Baseline`) to compare seasonal amplitude across categories with vastly different unit volumes.
 4. **Time-Series Forecasting:** Excluded the incomplete final month (`Oct 2019`), split `N02BE` into a training set and a 12-month holdout test set, and fitted an additive-trend, additive-seasonality Holt-Winters Exponential Smoothing model (`seasonal_periods=12`).
 
@@ -54,6 +54,13 @@ Retail and pharmaceutical supply chains face high inventory holding costs and st
 
 ---
 
-## Visualizations
-![Portfolio Share by ATC Class](pharma_chart1_portfolio_share.png)
-![Seasonal Demand Index](pharma_chart
+## Visualization
+![12-Month Holt-Winters Forecast](pharma_chart3_demand_forecast.png)
+
+---
+
+## Repository Structure
+```text
+├── pharma_sales_analysis.ipynb            # Main analysis, SQL queries, and forecasting notebook
+├── pharma_chart3_demand_forecast.png      # Train/Test/Forecast Holt-Winters validation plot
+└── README.md                              # Project documentation and business summary
