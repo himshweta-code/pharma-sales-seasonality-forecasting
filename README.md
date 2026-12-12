@@ -54,7 +54,9 @@ Retail and pharmaceutical supply chains face high inventory holding costs and st
 
 ---
 
-## Visualization
+## Visualizations
+![Portfolio Share by ATC Class](pharma_chart1_portfolio_share.png)
+![Seasonal Demand Index](pharma_chart2_seasonality_index.png)
 ![12-Month Holt-Winters Forecast](pharma_chart3_demand_forecast.png)
 
 ---
@@ -62,5 +64,7 @@ Retail and pharmaceutical supply chains face high inventory holding costs and st
 ## Repository Structure
 ```text
 ├── pharma_sales_analysis.ipynb            # Main analysis, SQL queries, and forecasting notebook
+├── pharma_chart1_portfolio_share.png      # Horizontal bar chart of ATC volume & portfolio share
+├── pharma_chart2_seasonality_index.png    # Multi-line normalized monthly seasonality curves
 ├── pharma_chart3_demand_forecast.png      # Train/Test/Forecast Holt-Winters validation plot
 └── README.md                              # Project documentation and business summary
